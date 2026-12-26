@@ -141,7 +141,7 @@ class MeshBuilder {
     const { matrix, normalMatrix, vector, euler, quaternion } = MeshBuilder;
     matrix.compose(new THREE.Vector3(x, y, z), quaternion.setFromEuler(euler.set(rx, ry, rz)), new THREE.Vector3(sx, sy, sz)).premultiply(this.frame);
     normalMatrix.getNormalMatrix(matrix);
-    const { position, normal, tint: tones } = geometry.attributes;
+    const { position, normal, tint: tones, color: paint } = geometry.attributes;
     this.color.set(color);
     for (let index = 0; index < position.count; index += 1) {
       vector.fromBufferAttribute(position, index);
@@ -150,7 +150,8 @@ class MeshBuilder {
       this.positions.push(vector.x, vector.y, vector.z);
       vector.fromBufferAttribute(normal, index).applyMatrix3(normalMatrix).normalize();
       this.normals.push(vector.x, vector.y, vector.z);
-      this.colors.push(this.color.r * tint, this.color.g * tint, this.color.b * tint);
+      if (paint) this.colors.push(this.color.r * paint.getX(index), this.color.g * paint.getY(index), this.color.b * paint.getZ(index));
+      else this.colors.push(this.color.r * tint, this.color.g * tint, this.color.b * tint);
       this.glows.push(glow);
     }
     return this;
@@ -162,6 +163,11 @@ class MeshBuilder {
 
   ball(radiusX, radiusY, radiusZ, color, options = {}) {
     return this.add(UNIT_SHAPES.ball, color, { ...options, sx: radiusX, sy: radiusY, sz: radiusZ });
+  }
+
+  /** A model from Blender; `dye` multiplies its own colours, for cloth sculpted in white. */
+  sculpt(name, dye = '#ffffff', options = {}) {
+    return this.add(getSculpt(name), dye, options);
   }
 
   /** A coarser ball for small things that appear by the hundred. */

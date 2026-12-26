@@ -1,21 +1,17 @@
 // Bao, the pup chef: cream fur, one caramel ear, a teal apron and a lantern on a bamboo rod.
 
-const FUR = '#f8dcac';
-const CARAMEL = '#c9763f';
-const APRON = '#1f9a94';
-const SCARF = '#f2553d';
 const INK = '#33203c';
 
 class PupModel {
   constructor() {
     this.material = createToonMaterial({ glow: true, rim: 0.35, cutaway: false });
     this.root = new THREE.Group();
-    this.body = this.part(this.root, this.buildBody(), 0, 0, 0);
+    this.body = this.part(this.root, new MeshBuilder().sculpt('pupBody'), 0, 0, 0);
     this.head = this.part(this.body, this.buildHead(), 0, 0.92, 0.02);
-    this.ears = [-1, 1].map((side) => this.part(this.head, this.buildEar(side), side * 0.33, 0.5, 0));
-    this.arms = [-1, 1].map((side) => this.part(this.body, this.buildArm(), side * 0.29, 0.8, 0.02));
-    this.legs = [-1, 1].map((side) => this.part(this.root, this.buildLeg(), side * 0.16, 0.34, 0));
-    this.tail = this.part(this.body, this.buildTail(), 0, 0.5, -0.27);
+    this.ears = [-1, 1].map((side) => this.part(this.head, new MeshBuilder().sculpt(side > 0 ? 'pupEarLeft' : 'pupEarRight'), side * 0.33, 0.5, 0));
+    this.arms = [-1, 1].map((side) => this.part(this.body, new MeshBuilder().sculpt('pupArm'), side * 0.29, 0.8, 0.02));
+    this.legs = [-1, 1].map((side) => this.part(this.root, new MeshBuilder().sculpt('pupLeg'), side * 0.16, 0.34, 0));
+    this.tail = this.part(this.body, new MeshBuilder().sculpt('pupTail'), 0, 0.5, -0.27);
     this.lantern = this.part(this.body, this.buildLantern(), -0.12, 0.75, -0.26);
     this.light = new THREE.PointLight('#ff9d4c', 0, 13, 1.3);
     this.light.position.set(-0.6, 3.2, -0.8);
@@ -34,75 +30,21 @@ class PupModel {
     return mesh;
   }
 
-  buildBody() {
-    return new MeshBuilder()
-      .ball(0.27, 0.32, 0.24, FUR, { y: 0.62 })
-      .ball(0.325, 0.27, 0.295, FUR, { y: 0.42 })
-      .ball(0.24, 0.22, 0.12, '#fff6e6', { y: 0.68, z: 0.155 })
-      .ball(0.305, 0.27, 0.17, APRON, { y: 0.43, z: 0.165 })
-      .ball(0.2, 0.17, 0.07, APRON, { y: 0.65, z: 0.225 })
-      .ball(0.125, 0.085, 0.03, '#fff2d5', { y: 0.42, z: 0.325 })
-      .bead(0.035, 0.028, 0.015, '#157a78', { y: 0.4, z: 0.352 })
-      .bead(0.016, 0.02, 0.012, '#157a78', { x: -0.035, y: 0.44, z: 0.35 })
-      .bead(0.016, 0.02, 0.012, '#157a78', { y: 0.45, z: 0.35 })
-      .bead(0.016, 0.02, 0.012, '#157a78', { x: 0.035, y: 0.44, z: 0.35 })
-      .torus(0.305, 0.026, '#157a78', { y: 0.53, rx: Math.PI / 2, sy: 0.93 })
-      .ball(0.1, 0.055, 0.04, '#157a78', { x: -0.09, y: 0.55, z: -0.29, rz: 0.4 })
-      .ball(0.1, 0.055, 0.04, '#157a78', { x: 0.09, y: 0.55, z: -0.29, rz: -0.4 })
-      .torus(0.2, 0.08, SCARF, { y: 0.85, rx: Math.PI / 2 })
-      .ball(0.07, 0.06, 0.05, '#d9402f', { x: 0.1, y: 0.8, z: 0.24 })
-      .ball(0.075, 0.15, 0.03, SCARF, { x: 0.15, y: 0.68, z: 0.27, rz: 0.3, rx: -0.2 })
-      .ball(0.065, 0.12, 0.03, '#d9402f', { x: 0.05, y: 0.69, z: 0.285, rz: -0.15, rx: -0.2 });
-  }
-
+  /** Small glossy features stay separate from the sculpted head so that their edges are crisp. */
   buildHead() {
     const head = new MeshBuilder()
-      .ball(0.44, 0.4, 0.4, FUR, { y: 0.33 })
-      .ball(0.25, 0.26, 0.2, CARAMEL, { x: 0.2, y: 0.42, z: 0.2 })
-      .ball(0.21, 0.155, 0.19, '#fff6e6', { y: 0.22, z: 0.36 })
-      .ball(0.075, 0.055, 0.05, INK, { y: 0.29, z: 0.54 })
-      .ball(0.022, 0.018, 0.012, '#ffffff', { x: -0.025, y: 0.315, z: 0.583 })
-      .torus(0.045, 0.011, INK, { x: -0.045, y: 0.205, z: 0.535, arc: Math.PI, rz: Math.PI, sides: 8 })
-      .torus(0.045, 0.011, INK, { x: 0.045, y: 0.205, z: 0.535, arc: Math.PI, rz: Math.PI, sides: 8 })
-      .ball(0.05, 0.06, 0.03, '#ff8a86', { y: 0.125, z: 0.5, rx: -0.3 })
-      .torus(0.415, 0.05, '#fff6e6', { y: 0.5, rx: Math.PI / 2 - 0.12, sides: 26 })
-      .ball(0.06, 0.06, 0.04, SCARF, { y: 0.55, z: 0.42 })
-      .box(0.08, 0.26, 0.04, '#fff6e6', { x: -0.05, y: 0.44, z: -0.44, rz: 0.35 })
-      .box(0.08, 0.24, 0.04, '#fff6e6', { x: 0.08, y: 0.43, z: -0.44, rz: -0.35 });
+      .sculpt('pupHead')
+      .ball(0.075, 0.055, 0.05, INK, { y: 0.29, z: 0.52 })
+      .ball(0.022, 0.018, 0.012, '#ffffff', { x: -0.025, y: 0.315, z: 0.563 })
+      .torus(0.045, 0.011, INK, { x: -0.045, y: 0.205, z: 0.525, arc: Math.PI, rz: Math.PI, sides: 8 })
+      .torus(0.045, 0.011, INK, { x: 0.045, y: 0.205, z: 0.525, arc: Math.PI, rz: Math.PI, sides: 8 })
+      .ball(0.05, 0.06, 0.03, '#ff8a86', { y: 0.125, z: 0.475, rx: -0.3 });
     for (const side of [-1, 1]) {
-      head.ball(0.062, 0.088, 0.04, INK, { x: side * 0.175, y: 0.36, z: 0.375 });
-      head.ball(0.024, 0.03, 0.015, '#ffffff', { x: side * 0.175 - 0.018, y: 0.395, z: 0.41 });
-      head.bead(0.012, 0.014, 0.01, '#ffe2c2', { x: side * 0.175 + 0.02, y: 0.33, z: 0.413 });
-      head.ball(0.05, 0.018, 0.02, '#b9683a', { x: side * 0.18, y: 0.475, z: 0.355, rz: side * -0.25 });
-      head.ball(0.075, 0.042, 0.03, '#ffa58c', { x: side * 0.29, y: 0.235, z: 0.3 });
+      head.ball(0.062, 0.088, 0.04, INK, { x: side * 0.175, y: 0.375, z: 0.365 });
+      head.ball(0.024, 0.03, 0.015, '#ffffff', { x: side * 0.175 - 0.018, y: 0.41, z: 0.4 });
+      head.bead(0.012, 0.014, 0.01, '#ffe2c2', { x: side * 0.175 + 0.02, y: 0.345, z: 0.403 });
     }
     return head;
-  }
-
-  buildEar(side) {
-    return new MeshBuilder()
-      .ball(0.13, 0.26, 0.085, side > 0 ? CARAMEL : '#efc58c', { x: side * 0.08, y: -0.15, rz: side * 0.32 })
-      .ball(0.075, 0.17, 0.05, '#ffb9a2', { x: side * 0.05, y: -0.17, z: 0.045, rz: side * 0.32 });
-  }
-
-  buildArm() {
-    const arm = new MeshBuilder().ball(0.09, 0.2, 0.095, FUR, { y: -0.15 }).ball(0.1, 0.09, 0.105, '#fff6e6', { y: -0.33, z: 0.02 });
-    for (const toe of [-0.045, 0, 0.045]) arm.bead(0.03, 0.035, 0.03, '#fff6e6', { x: toe, y: -0.385, z: 0.085 });
-    return arm;
-  }
-
-  buildLeg() {
-    const leg = new MeshBuilder().ball(0.115, 0.2, 0.125, FUR, { y: -0.13 }).ball(0.12, 0.08, 0.17, '#fff6e6', { y: -0.27, z: 0.05 });
-    for (const toe of [-0.06, 0, 0.06]) leg.bead(0.042, 0.045, 0.045, '#fff6e6', { x: toe, y: -0.275, z: 0.195 - Math.abs(toe) * 0.3 });
-    return leg;
-  }
-
-  buildTail() {
-    return new MeshBuilder()
-      .ball(0.1, 0.12, 0.12, FUR, { z: -0.07 })
-      .ball(0.11, 0.13, 0.11, FUR, { y: 0.13, z: -0.15 })
-      .ball(0.1, 0.1, 0.1, CARAMEL, { y: 0.26, z: -0.08 })
-      .ball(0.07, 0.07, 0.07, '#fff6e6', { y: 0.29, z: 0.01 });
   }
 
   buildLantern() {

@@ -49,8 +49,17 @@ Then open <http://localhost:8080>, or skip the server and double-click `game/ind
 | `game/src/render` | toon materials, sky and day cycle, ink outlines, bloom and grading |
 | `game/src/audio` | all music and sound, synthesised with WebAudio |
 | `game/src/ui` | ticket, minimap, island map, title and ending |
+| `art` | the Blender scripts that sculpt Bao, the islanders, trees and stones |
 
 The scripts are classic `<script>` files rather than ES modules, because browsers refuse to load modules from `file://`.
+
+Bao, the eight kinds of islander, the broad trees, bushes and stones are sculpted by script in Blender: simple shapes are melted into one skin, trimmed to a triangle budget, and given soft shadow by casting rays. Everything else is built in code when the game loads. To sculpt them again:
+
+```sh
+blender --background --factory-startup --python art/island_models.py
+```
+
+This rewrites `game/models/sculpts.min.js`, which is generated data and not meant to be edited by hand.
 
 Everything is original except [three.js](https://threejs.org) r159, bundled in `game/vendor` under its own MIT licence.
 

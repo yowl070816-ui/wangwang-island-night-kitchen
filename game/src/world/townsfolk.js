@@ -1,48 +1,25 @@
 // The islanders: small animals who stroll the towns, the five customers and the gulls overhead.
 
 const SPECIES = {
-  cat: { fur: '#f2a65a', light: '#fff1dc', ears: 'point', tail: 'long' },
-  rabbit: { fur: '#f3e6ea', light: '#ffffff', ears: 'long', tail: 'puff' },
-  goat: { fur: '#e9dcc8', light: '#fff8ea', ears: 'side', tail: 'puff', horns: true },
-  redPanda: { fur: '#c9553a', light: '#ffe6cf', ears: 'round', tail: 'ringed' },
-  capybara: { fur: '#a9744f', light: '#d9aa80', ears: 'tiny', tail: 'none', long: true },
-  otter: { fur: '#7d5a50', light: '#e6cdb8', ears: 'tiny', tail: 'long' },
-  owl: { fur: '#7f74b8', light: '#e8def8', ears: 'point', tail: 'none', beak: true },
-  hedgehog: { fur: '#8a6a5c', light: '#f3dcc0', ears: 'round', tail: 'none', spikes: true },
+  cat: { eyes: 0.16 },
+  rabbit: { eyes: 0.17 },
+  goat: { eyes: 0.18 },
+  redPanda: { eyes: 0.16 },
+  capybara: { eyes: 0.2, nose: 0.61 },
+  otter: { eyes: 0.17 },
+  owl: { eyes: 0.165, nose: 0 },
+  hedgehog: { eyes: 0.16, nose: 0.52 },
 };
 
-/** One upright little animal, about a metre tall, facing +z. */
+/** One upright little animal, about a metre tall, facing +z: a sculpted creature in a robe dyed to order. */
 function createVillagerGeometry(species, coat, hat) {
-  const { fur, light, ears, tail, horns, long, beak, spikes } = SPECIES[species];
-  const body = new MeshBuilder();
+  const { eyes, nose = 0.46 } = SPECIES[species];
+  const body = new MeshBuilder().sculpt(species).sculpt('robe', coat).sculpt('sash', hat);
   for (const side of [-1, 1]) {
-    body.bead(0.14, 0.1, 0.2, fur, { x: side * 0.15, y: 0.09, z: 0.04 });
-    body.bead(0.1, 0.24, 0.11, coat, { x: side * 0.36, y: 0.58, z: 0.05, rz: side * 0.35 });
-    body.leaf(0.09, 0.09, 0.09, fur, { x: side * 0.43, y: 0.38, z: 0.08 });
-    body.bead(0.055, 0.075, 0.04, '#2f2036', { x: side * 0.16, y: 1.17, z: 0.37 });
-    body.leaf(0.02, 0.025, 0.02, '#ffffff', { x: side * 0.16 - 0.02, y: 1.2, z: 0.405 });
-    body.bead(0.08, 0.045, 0.03, '#ff9a8f', { x: side * 0.27, y: 1.05, z: 0.34 });
-    if (ears === 'point') body.tube(0.01, 0.13, 0.28, fur, { x: side * 0.25, y: 1.5, sides: 5, rz: -side * 0.2 });
-    if (ears === 'round') body.bead(0.13, 0.13, 0.07, fur, { x: side * 0.3, y: 1.45 });
-    if (ears === 'long') body.bead(0.09, 0.34, 0.06, fur, { x: side * 0.16, y: 1.68, rz: -side * 0.15 });
-    if (ears === 'tiny') body.bead(0.08, 0.08, 0.06, fur, { x: side * 0.27, y: 1.4 });
-    if (ears === 'side') body.bead(0.2, 0.07, 0.1, fur, { x: side * 0.46, y: 1.22, rz: -side * 0.35 });
-    if (horns) body.tube(0.02, 0.08, 0.3, '#c9a27a', { x: side * 0.15, y: 1.55, sides: 6, rx: -0.4 });
+    body.bead(0.052, 0.072, 0.035, '#2f2036', { x: side * eyes, y: 1.2, z: 0.355 });
+    body.leaf(0.02, 0.025, 0.015, '#ffffff', { x: side * eyes - 0.018, y: 1.23, z: 0.387 });
   }
-  body.tube(0.22, 0.36, 0.56, coat, { y: 0.54, sides: 14, smooth: true });
-  body.bead(0.37, 0.17, 0.35, coat, { y: 0.28 });
-  body.torus(0.345, 0.03, light, { y: 0.24, rx: Math.PI / 2, sides: 16, round: 4 });
-  body.torus(0.3, 0.035, hat, { y: 0.52, rx: Math.PI / 2, sides: 14, round: 4 });
-  for (const button of [0.42, 0.64]) body.leaf(0.032, 0.032, 0.025, light, { y: button, z: 0.395 - button * 0.2 });
-  body.ball(0.42, 0.38, 0.38, fur, { y: 1.15 });
-  body.bead(long ? 0.24 : 0.2, long ? 0.2 : 0.15, long ? 0.26 : 0.14, light, { y: 1.05, z: long ? 0.34 : 0.32 });
-  if (beak) body.tube(0.01, 0.08, 0.18, '#ffb84d', { y: 1.08, z: 0.46, sides: 5, rx: Math.PI / 2 });
-  else body.bead(0.05, 0.04, 0.04, '#3a2340', { y: 1.12, z: long ? 0.58 : 0.45 });
-  if (spikes) for (let spike = 0; spike < 9; spike += 1) body.tube(0.01, 0.12, 0.34, '#5e4640', { x: Math.cos(spike * 0.7) * 0.28, y: 1.1 + (spike % 3) * 0.17, z: -0.28, sides: 5, rx: -1.2, rz: -Math.cos(spike * 0.7) * 0.5 });
-  if (tail === 'long') body.bar([0, 0.3, -0.35], [0.12, 0.72, -0.72], 0.06, fur);
-  if (tail === 'puff') body.bead(0.14, 0.14, 0.14, light, { y: 0.32, z: -0.42 });
-  if (tail === 'ringed') for (let ring = 0; ring < 4; ring += 1) body.bead(0.16, 0.14, 0.14, ring % 2 ? light : fur, { y: 0.25 + ring * 0.08, z: -0.45 - ring * 0.16 });
-  body.torus(0.25, 0.07, hat, { y: 0.82, rx: Math.PI / 2, sides: 14, round: 6 });
+  if (nose) body.bead(0.05, 0.036, 0.035, '#3a2340', { y: 1.115, z: nose });
   if (hat === '#e3b04f') body.tube(0.04, 0.62, 0.32, hat, { y: 1.56, sides: 12 });
   return body.toGeometry();
 }

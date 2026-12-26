@@ -13,30 +13,8 @@ function plantTrunk(tree, color, radius) {
 }
 
 const FLORA = {
-  roundTree() {
-    const tree = new MeshBuilder();
-    plantTrunk(tree, '#7a4a3a', 0.4);
-    tree.bar([0, 2, 0], [1.3, 3.5, 0.3], 0.13, '#7a4a3a');
-    tree.bar([0, 1.8, 0], [-1.2, 3.3, -0.4], 0.11, '#7a4a3a');
-    tree.foliage(1.75, 1.45, 1.75, '#4aa55c', { y: 4.5 });
-    tree.foliage(1.25, 0.95, 1.25, '#58b35f', { x: 1.45, y: 4, z: 0.35, ry: 1 });
-    tree.foliage(1.2, 0.92, 1.2, '#3f9660', { x: -1.35, y: 3.85, z: -0.4, ry: 2 });
-    tree.foliage(1.2, 0.92, 1.2, '#74c766', { x: 0.2, y: 5.6, z: 0.2, ry: 4 });
-    tree.foliage(0.7, 0.5, 0.7, '#8ad86e', { x: 0.75, y: 5.95, z: -0.55, ry: 5 });
-    return tree;
-  },
-  mapleTree() {
-    const tree = new MeshBuilder();
-    plantTrunk(tree, '#6b3f40', 0.36);
-    tree.bar([0, 1.7, 0], [-1.6, 3.3, -0.3], 0.12, '#6b3f40');
-    tree.bar([0, 2, 0], [1.5, 3.6, 0.4], 0.11, '#6b3f40');
-    tree.foliage(1.7, 0.95, 1.65, '#f07a3e', { y: 4.25 });
-    tree.foliage(1.3, 0.62, 1.25, '#ff9d4a', { x: -1.75, y: 3.65, z: -0.3, ry: 1 });
-    tree.foliage(1.2, 0.6, 1.2, '#e2564a', { x: 1.65, y: 4, z: 0.4, ry: 2 });
-    tree.foliage(1.05, 0.55, 1.05, '#ec6a40', { x: 0.1, y: 3.6, z: 1.45, ry: 3 });
-    tree.foliage(1.2, 0.68, 1.15, '#ffb455', { x: 0.1, y: 5.15, ry: 4 });
-    return tree;
-  },
+  roundTree: () => new MeshBuilder().sculpt('roundTree'),
+  mapleTree: () => new MeshBuilder().sculpt('mapleTree'),
   pine() {
     const tree = new MeshBuilder();
     plantTrunk(tree, '#5e3b3d', 0.32);
@@ -62,17 +40,11 @@ const FLORA = {
   },
   bush() {
     const bush = new MeshBuilder();
-    bush.foliage(0.82, 0.6, 0.78, '#46a062', { y: 0.42 });
-    bush.foliage(0.58, 0.46, 0.58, '#62ba66', { x: 0.62, y: 0.36, z: 0.2, ry: 1 });
+    bush.sculpt('bush');
     for (let bloom = 0; bloom < 5; bloom += 1) bush.leaf(0.12, 0.12, 0.12, bloom % 2 ? '#ffd9ec' : '#ff8fb4', { x: Math.cos(bloom * 1.1) * 0.6, y: 0.75 + (bloom % 3) * 0.1, z: Math.sin(bloom * 1.1) * 0.6 });
     return bush;
   },
-  rock() {
-    const rock = new MeshBuilder();
-    rock.pebble(1.15, 0.85, 0.95, '#968ba8', { y: 0.35, ry: 0.4 });
-    rock.pebble(0.62, 0.5, 0.6, '#aba0ba', { x: 0.9, y: 0.22, z: 0.35 });
-    return rock;
-  },
+  rock: () => new MeshBuilder().sculpt('rock'),
   flower() {
     const flower = new MeshBuilder();
     for (let stem = 0; stem < 3; stem += 1) {
