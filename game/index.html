@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wangwang Island Night Kitchen</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./styles/night-kitchen.css">
+</head>
+<body>
+<canvas id="game" aria-label="Wangwang Island: drive a food cart around an open island, cook and deliver supper"></canvas>
+
+<section id="hud" hidden>
+  <div id="place-tags"></div>
+  <article id="ticket">
+    <header><span id="ticket-number"></span><span id="ticket-pips"></span></header>
+    <h2 id="ticket-dish"></h2>
+    <p id="ticket-objective"></p>
+    <div id="ticket-timer" hidden><i><b id="ticket-bar"></b></i><span id="ticket-time"></span></div>
+  </article>
+  <div id="purse">
+    <span class="purse-clock" id="clock"></span>
+    <span class="purse-coins" id="coins"></span>
+    <span class="purse-badges" id="badge-count"></span>
+  </div>
+  <div id="toasts" role="status" aria-live="polite"></div>
+  <canvas id="minimap"></canvas>
+  <div id="prompt" hidden><kbd id="prompt-key"></kbd><span id="prompt-label"></span></div>
+  <div id="gauge" hidden><b id="speed"></b><small>km/h</small><i><u id="boost-bar"></u></i><small>steam boost</small></div>
+</section>
+
+<section id="kitchen" class="panel" hidden><canvas></canvas></section>
+
+<section id="card" class="panel" hidden>
+  <p id="card-kicker"></p>
+  <h2 id="card-title"></h2>
+  <p id="card-body"></p>
+  <p id="card-detail"></p>
+  <button id="card-button"></button>
+</section>
+
+<section id="map-screen" class="veil" hidden>
+  <canvas></canvas>
+  <aside class="map-notes">
+    <p class="kicker">Wangwang Island 汪汪岛</p>
+    <h2 class="map-dish"></h2>
+    <p class="map-objective"></p>
+    <p class="map-distance"></p>
+    <p class="map-badges"></p>
+    <p class="map-hint"></p>
+    <p class="map-keys"><kbd>M</kbd> fold the map</p>
+  </aside>
+</section>
+
+<section id="title-screen">
+  <div class="title-block">
+    <p class="kicker">汪汪岛 · 夜宵铺</p>
+    <h1>Wangwang Island<br><em>Night Kitchen</em></h1>
+    <p class="pitch">One pup, one three-wheeled kitchen, five hungry islanders and a lighthouse that has gone dark.</p>
+    <div class="buttons"><button id="continue-button" hidden>Continue</button><button id="start-button">Start the evening</button></div>
+    <ul class="keys">
+      <li><kbd>W A S D</kbd> walk or drive</li><li><kbd>Mouse</kbd> look around</li><li><kbd>E</kbd> use, hop on, hop off</li>
+      <li><kbd>Shift</kbd> run or steam boost</li><li><kbd>Space</kbd> jump or brake</li><li><kbd>M</kbd> map</li>
+      <li><kbd>R</kbd> unstick the cart</li><li><kbd>H</kbd> woof or honk</li><li><kbd>N</kbd> sound</li><li><kbd>Esc</kbd> pause</li>
+    </ul>
+  </div>
+</section>
+
+<section id="pause-screen" class="veil" hidden>
+  <div class="panel-static">
+    <h2>Tea break</h2>
+    <p>Take an order at the cart, gather, cook, then follow the golden chevrons.</p>
+    <button id="resume-button">Back to the road</button>
+    <button id="mute-button" class="quiet">Sound: on</button>
+    <button id="restart-button" class="quiet">Start a new evening</button>
+  </div>
+</section>
+
+<section id="ending-screen" hidden>
+  <div class="panel-static">
+    <p class="kicker">The lamp is lit · 晚安</p>
+    <h2>Good night, Wangwang Island</h2>
+    <p class="totals"><b id="ending-stars"></b><b id="ending-coins"></b><b id="ending-badges"></b></p>
+    <ul id="ending-reviews"></ul>
+    <button id="roam-button">Keep roaming tonight</button>
+  </div>
+</section>
+
+<script src="./vendor/three.min.js"></script>
+<script src="./src/core/math.js"></script>
+<script src="./src/world/island-layout.js"></script>
+<script src="./src/world/roads.js"></script>
+<script src="./src/world/terrain.js"></script>
+<script src="./src/render/toon-materials.js"></script>
+<script src="./src/render/mesh-builder.js"></script>
+<script src="./src/world/lantern-field.js"></script>
+<script src="./src/world/collision.js"></script>
+<script src="./src/world/building-kit.js"></script>
+<script src="./src/world/landmark-harbor.js"></script>
+<script src="./src/world/landmark-terraces.js"></script>
+<script src="./src/world/landmark-bamboo.js"></script>
+<script src="./src/world/landmark-onsen.js"></script>
+<script src="./src/world/landmark-lighthouse.js"></script>
+<script src="./src/world/vegetation.js"></script>
+<script src="./src/world/townsfolk.js"></script>
+<script src="./src/world/ocean.js"></script>
+<script src="./src/world/sky-lanterns.js"></script>
+<script src="./src/render/sky.js"></script>
+<script src="./src/render/day-cycle.js"></script>
+<script src="./src/render/effects.js"></script>
+<script src="./src/render/post-pipeline.js"></script>
+<script src="./src/render/quality-governor.js"></script>
+<script src="./src/world/island.js"></script>
+<script src="./src/player/pup-model.js"></script>
+<script src="./src/player/player.js"></script>
+<script src="./src/player/chase-camera.js"></script>
+<script src="./src/vehicle/cart-model.js"></script>
+<script src="./src/vehicle/food-cart.js"></script>
+<script src="./src/quests/order-book.js"></script>
+<script src="./src/quests/waymarks.js"></script>
+<script src="./src/quests/badges.js"></script>
+<script src="./src/quests/quest-director.js"></script>
+<script src="./src/cooking/cooking-games.js"></script>
+<script src="./src/audio/soundscape.js"></script>
+<script src="./src/ui/island-map.js"></script>
+<script src="./src/ui/hud.js"></script>
+<script src="./src/ui/screens.js"></script>
+<script src="./src/core/input.js"></script>
+<script src="./src/core/save-game.js"></script>
+<script src="./src/main.js"></script>
+</body>
+</html>
