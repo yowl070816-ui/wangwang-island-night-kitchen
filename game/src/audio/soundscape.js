@@ -165,6 +165,16 @@ class Soundscape {
     this.hiss({ frequency: 520, seconds: 0.14, volume: 0.3 * strength });
   }
 
+  playRustle() {
+    this.hiss({ frequency: 2100 + Math.random() * 1200, seconds: 0.12, volume: 0.1, quality: 0.5 });
+  }
+
+  /** Hollow wood: a crate or barrel taking a knock. */
+  playKnock(strength) {
+    this.tone({ frequency: 230 + Math.random() * 130, slide: 0.6, seconds: 0.09, volume: 0.34 * strength, type: 'triangle' });
+    this.hiss({ frequency: 900, seconds: 0.05, volume: 0.22 * strength });
+  }
+
   playBark() {
     for (const delay of [0, 0.17]) {
       this.tone({ frequency: 520, slide: 0.55, seconds: 0.12, volume: 0.22, type: 'sawtooth', delay });
@@ -258,7 +268,7 @@ class Soundscape {
 }
 
 Soundscape.effectNames = {
-  step: 'playStep', jump: 'playJump', land: 'playLand', splash: 'playSplash', bump: 'playBump', bark: 'playBark', horn: 'playHorn',
+  step: 'playStep', jump: 'playJump', land: 'playLand', splash: 'playSplash', bump: 'playBump', knock: 'playKnock', rustle: 'playRustle', bark: 'playBark', horn: 'playHorn',
   bell: 'playBell', pickup: 'playPickup', badge: 'playBadge', coins: 'playCoins', sizzle: 'playSizzle', clank: 'playClank',
   chop: 'playChop', bubble: 'playBubble', serve: 'playServe', lighthouse: 'playLighthouse',
 };

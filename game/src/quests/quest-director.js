@@ -45,7 +45,7 @@ class QuestDirector {
     mesh.rotation.y = customer.yaw;
     mesh.castShadow = true;
     this.scene.add(mesh);
-    this.collision.addPost(customer.x, customer.z, 0.55, mesh.position.y + 2, true);
+    this.collision.addPost(customer.x, customer.z, 0.55, mesh.position.y + 2, { seeThrough: true });
     return mesh;
   }
 

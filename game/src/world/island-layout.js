@@ -69,4 +69,4 @@ const BADGE_SPOTS = [
   { x: 126, z: -22, hint: 'on a ledge above Goat Trail' },
 ];
 
-const START_POSE = { cartX: -62, cartZ: 186, cartYaw: 1.35, playerX: -66.5, playerZ: 189.5, playerYaw: 1.2 };
+const START_POSE = { cartX: -62, cartZ: 187.3, cartYaw: 1.35, playerX: -66.5, playerZ: 189.5, playerYaw: 1.2 };

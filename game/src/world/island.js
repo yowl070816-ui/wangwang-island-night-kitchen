@@ -10,7 +10,8 @@ class Island {
     this.fieldTexture = this.terrain.buildFieldTexture();
     ISLAND_UNIFORMS.uFieldMap.value = this.fieldTexture;
     this.material = createToonMaterial({ glow: true });
-    const kit = new BuildingKit({ scene, collision: this.collision, lanterns: this.lanterns, material: this.material });
+    this.props = new LooseProps(this.collision);
+    const kit = new BuildingKit({ scene, collision: this.collision, lanterns: this.lanterns, props: this.props, material: this.material });
     const springWater = createStillWaterMaterial(sky, '#58d6cf', 0.55);
     const paddyWater = createStillWaterMaterial(sky, '#4fae9a', 1);
     this.lighthouse = new LighthouseLandmark(kit);
@@ -18,8 +19,10 @@ class Island {
     this.lightRoads(kit);
     this.scatterCottages(kit);
     this.raiseSignposts(kit);
+    this.stackCargo();
     kit.finish();
-    this.vegetation = new Vegetation(scene, this.collision);
+    this.props.finish(scene, createToonMaterial({ cutaway: false }));
+    this.vegetation = new Vegetation(scene, this.collision, this.props);
     this.ocean = new Ocean(this.fieldTexture);
     this.townsfolk = new Townsfolk(scene, this.collision, createToonMaterial({ rim: 0.35 }));
     const vents = this.landmarks.flatMap((landmark) => landmark.steamVents ?? []);
@@ -29,25 +32,46 @@ class Island {
     scene.add(sky.mesh, this.terrain.buildMesh(createToonMaterial({ ground: true, cutaway: false })), this.ocean.mesh, this.smoke.points, this.fireflies.points, this.lanterns.buildMesh(this.material));
   }
 
-  /** Lamps on alternating sides of every road, close enough to read the route from a mountain. */
+  /** Free spots along the edge of a road, on alternating sides, each facing the road. */
+  listVerges({ road, nodes }, { first, spacing, margin }) {
+    const verges = [];
+    for (let index = first; index < nodes.length - 2; index += spacing) {
+      const node = nodes[index];
+      const next = nodes[index + 1];
+      const length = Math.hypot(next.x - node.x, next.z - node.z);
+      const side = Math.floor(index / spacing) % 2 ? 1 : -1;
+      const offset = road.width / 2 + margin;
+      const x = node.x - ((next.z - node.z) / length) * side * offset;
+      const z = node.z + ((next.x - node.x) / length) * side * offset;
+      const isCrossing = this.roads.lines.some((line) => line.road !== road && line.nodes.some((other) => Math.hypot(other.x - x, other.z - z) < line.road.width / 2 + 1));
+      if (!isCrossing && this.terrain.heightAt(x, z) >= 1) verges.push({ x, z, yaw: Math.atan2(node.x - x, node.z - z) });
+    }
+    return verges;
+  }
+
+  /** Lamps along every road, close enough to read the route from a mountain. */
   lightRoads(kit) {
-    const { terrain } = this;
-    for (const { road, nodes } of this.roads.lines) {
-      const spacing = road.kind === 'trail' ? 9 : 7;
-      for (let index = 3; index < nodes.length - 2; index += spacing) {
-        if (road.id === 'Bamboo Way') break;
-        const node = nodes[index];
-        const next = nodes[index + 1];
-        const length = Math.hypot(next.x - node.x, next.z - node.z);
-        const side = Math.floor(index / spacing) % 2 ? 1 : -1;
-        const offset = road.width / 2 + 0.75;
-        const x = node.x - ((next.z - node.z) / length) * side * offset;
-        const z = node.z + ((next.x - node.x) / length) * side * offset;
-        const crossing = this.roads.lines.some((line) => line.road !== road && line.nodes.some((other) => Math.hypot(other.x - x, other.z - z) < line.road.width / 2 + 1));
-        const inOnsenStreet = Math.hypot(x + 158, z - 80) < 38;
-        if (crossing || inOnsenStreet || terrain.heightAt(x, z) < 1) continue;
-        kit.lampPost(x, z, Math.atan2(node.x - x, node.z - z));
+    for (const line of this.roads.lines) {
+      if (line.road.id === 'Bamboo Way') continue;
+      for (const { x, z, yaw } of this.listVerges(line, { first: 3, spacing: line.road.kind === 'trail' ? 9 : 7, margin: 0.75 })) {
+        if (Math.hypot(x + 158, z - 80) > 38) kit.lampPost(x, z, yaw);
       }
+    }
+  }
+
+  /** Deliveries waiting at the roadside: harmless to hit, and hard to resist. */
+  stackCargo() {
+    const loads = [
+      [['crate', -0.55, 0], ['crate', 0.55, 0], ['crate', 0, 0, 0.92]],
+      [['barrel', -0.6, 0], ['barrel', 0.6, 0.1], ['melon', 0, 0.9]],
+      [['basket', -0.6, 0], ['melon', 0.3, 0.2], ['melon', 0.95, -0.1], ['melon', 0.6, 0.85]],
+    ];
+    for (const line of this.roads.lines) {
+      if (line.road.kind === 'trail') continue;
+      this.listVerges(line, { first: 13, spacing: 21, margin: 0.95 }).forEach(({ x, z, yaw }, index) => {
+        if (this.collision.pushOut({ x, z }, 1.5, this.terrain.heightAt(x, z)).x !== 0 || this.props.isNear(x, z, 4)) return;
+        for (const [kind, along, out, stacked] of loads[index % loads.length]) this.props.add(kind, x + along * Math.cos(yaw) - out * Math.sin(yaw), z - along * Math.sin(yaw) - out * Math.cos(yaw), yaw, stacked);
+      });
     }
   }
 
@@ -69,7 +93,7 @@ class Island {
       const yaw = Math.atan2(node.x - x, node.z - z);
       kit.house({ x, z, yaw, width: 7.6, depth: 6.4, floors: built.length % 3 === 1 ? 2 : 1, roof: roofs[built.length % roofs.length], curtain: roofs[(built.length + 2) % roofs.length], chimney: built.length % 2 === 0 });
       const [clutterX, clutterZ] = kit.place(x, z, yaw, 5.6, 1.5);
-      kit.clutter(clutterX, clutterZ, yaw);
+      this.props.addPile(clutterX, clutterZ, yaw);
       const corner = (localX, localZ) => kit.place(x, z, yaw, localX, localZ);
       kit.fence([corner(-6, 4.4), corner(-6, -5), corner(6, -5)]);
       built.push({ x, z });
@@ -95,14 +119,14 @@ class Island {
           kit.addSign(text, signX, y + 3 - index * 0.72, signZ, yaw + facing, { width: 1.7, height: 0.62, background: '#ffe9bf', ink: '#7a3a2c', glow: 0.45 });
         }
       });
-      this.collision.addPost(x, z, 0.25, y + 3.4, true);
+      this.collision.addPost(x, z, 0.25, y + 3.4, { seeThrough: true });
     }
   }
 
-  update(time, dt, { camera, focus, cart, dayCycle, viewportHeight }) {
+  update(time, dt, { camera, focus, movers, dayCycle, viewportHeight }) {
     this.landmarks.forEach((landmark) => landmark.update(time, dt));
     this.vegetation.update(camera);
-    this.townsfolk.update(time, dt, cart);
+    this.townsfolk.update(time, dt, movers);
     this.fireflies.update(time, focus);
     this.smoke.update(dayCycle, viewportHeight);
     this.ocean.syncLight(dayCycle);

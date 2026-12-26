@@ -3,6 +3,28 @@
 const COLLISION_CELL = 12;
 const STEP_REACH = 0.75;
 
+/** The level push that frees a round body from an upright box, or nothing when they do not touch. */
+function pushFromBox(body, radius, box) {
+  const dx = body.x - box.x;
+  const dz = body.z - box.z;
+  const localX = dx * box.cos - dz * box.sin;
+  const localZ = dx * box.sin + dz * box.cos;
+  const gapX = Math.abs(localX) - box.halfWidth;
+  const gapZ = Math.abs(localZ) - box.halfDepth;
+  if (gapX >= radius || gapZ >= radius) return null;
+  const moveX = gapX > gapZ ? (localX < 0 ? -1 : 1) * (radius - gapX) : 0;
+  const moveZ = gapX > gapZ ? 0 : (localZ < 0 ? -1 : 1) * (radius - gapZ);
+  return { x: moveX * box.cos + moveZ * box.sin, z: -moveX * box.sin + moveZ * box.cos };
+}
+
+function pushFromPost(body, radius, post) {
+  const dx = body.x - post.x;
+  const dz = body.z - post.z;
+  const distance = Math.hypot(dx, dz) || 0.001;
+  const overlap = radius + post.radius - distance;
+  return overlap > 0 ? { x: (dx / distance) * overlap, z: (dz / distance) * overlap } : null;
+}
+
 class CollisionWorld {
   constructor(terrain) {
     this.terrain = terrain;
@@ -25,8 +47,9 @@ class CollisionWorld {
     }
   }
 
-  addPost(x, z, radius, top, seeThrough = false) {
-    this.insert({ x, z, radius, top, seeThrough }, radius + 2);
+  /** A round trunk or pillar; the camera ignores it if `seeThrough`, the cart shoulders past it if it `yields`. */
+  addPost(x, z, radius, top, { seeThrough = false, yields = false } = {}) {
+    this.insert({ x, z, radius, top, seeThrough, yields }, radius + 2);
   }
 
   /** A walled box; from the `eaves` height up its roof overhangs, which only the camera cares about. */
@@ -60,40 +83,27 @@ class CollisionWorld {
     return surface;
   }
 
+  /** How many bendable stalks a round body is pressing against. */
+  countYielding(x, z, radius) {
+    let count = 0;
+    for (const solid of this.cells.get(this.cellKey(x, z)) ?? []) if (solid.yields && Math.hypot(solid.x - x, solid.z - z) < radius) count += 1;
+    return count;
+  }
+
   /** Pushes a round body out of every solid it overlaps; returns the push so vehicles can feel it. */
-  pushOut(body, radius, feet) {
+  pushOut(body, radius, feet, isHeavy = false) {
     let pushX = 0;
     let pushZ = 0;
     const solids = this.cells.get(this.cellKey(body.x, body.z));
     if (!solids) return { x: 0, z: 0 };
     for (const solid of solids) {
-      if (feet > solid.top) continue;
-      const dx = body.x - solid.x;
-      const dz = body.z - solid.z;
-      let offsetX;
-      let offsetZ;
-      if (solid.radius !== undefined) {
-        const distance = Math.hypot(dx, dz) || 0.001;
-        const overlap = radius + solid.radius - distance;
-        if (overlap <= 0) continue;
-        offsetX = (dx / distance) * overlap;
-        offsetZ = (dz / distance) * overlap;
-      } else {
-        const localX = dx * solid.cos - dz * solid.sin;
-        const localZ = dx * solid.sin + dz * solid.cos;
-        const gapX = Math.abs(localX) - solid.halfWidth;
-        const gapZ = Math.abs(localZ) - solid.halfDepth;
-        if (gapX >= radius || gapZ >= radius) continue;
-        const sideways = gapX > gapZ;
-        const moveX = sideways ? Math.sign(localX) * (radius - gapX) : 0;
-        const moveZ = sideways ? 0 : Math.sign(localZ) * (radius - gapZ);
-        offsetX = moveX * solid.cos + moveZ * solid.sin;
-        offsetZ = -moveX * solid.sin + moveZ * solid.cos;
-      }
-      body.x += offsetX;
-      body.z += offsetZ;
-      pushX += offsetX;
-      pushZ += offsetZ;
+      if (feet > solid.top || (isHeavy && solid.yields)) continue;
+      const push = solid.radius === undefined ? pushFromBox(body, radius, solid) : pushFromPost(body, radius, solid);
+      if (!push) continue;
+      body.x += push.x;
+      body.z += push.z;
+      pushX += push.x;
+      pushZ += push.z;
     }
     return { x: pushX, z: pushZ };
   }

@@ -156,7 +156,9 @@ class TerraceLandmark {
       const along = (distance, aside) => [Math.cos(angle) * distance - Math.sin(angle) * aside, Math.sin(angle) * distance + Math.cos(angle) * aside, 0];
       sails.bar([0, 0, 0], along(8.4, 0), 0.13, TIMBER);
       const [px, py] = along(5, 0.95);
-      sails.box(6, 1.8, 0.08, sail % 2 ? '#fff0d2' : '#ff9a62', { x: px, y: py, rz: angle });
+      sails.box(5.9, 1.7, 0.05, sail % 2 ? '#fff0d2' : '#ff9a62', { x: px, y: py, rz: angle });
+      for (const aside of [0.12, 0.95, 1.78]) sails.bar([...along(2, aside).slice(0, 2), 0.05], [...along(8, aside).slice(0, 2), 0.05], 0.05, TIMBER);
+      for (let rung = 0; rung <= 6; rung += 1) sails.bar([...along(2 + rung, 0.1).slice(0, 2), 0.05], [...along(2 + rung, 1.8).slice(0, 2), 0.05], 0.05, TIMBER);
       const [tipX, tipY] = along(8.5, 0);
       sails.ball(0.38, 0.38, 0.38, '#ffc766', { x: tipX, y: tipY, glow: 0.2 });
     }
@@ -177,7 +179,7 @@ class TerraceLandmark {
     kit.builder.box(5.4, 0.3, 0.5, TIMBER, { y: 4.85 });
     for (const [x, z, yaw] of [[84, 70, 0.6], [150, 96, -1.1], [74, 128, 1.6]]) this.buildScarecrow(x, z, yaw);
     kit.fence([[82, 48], [82, 36], [104, 33]]);
-    kit.clutter(106, 46, 0.2);
+    kit.props.addPile(106, 46, 0.2);
   }
 
   buildScarecrow(x, z, yaw) {

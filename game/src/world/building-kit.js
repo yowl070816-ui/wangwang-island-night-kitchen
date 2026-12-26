@@ -42,10 +42,11 @@ function createSign(text, { width, height, background = '#fff1d0', ink = '#7a2f2
 }
 
 class BuildingKit {
-  constructor({ scene, collision, lanterns, material }) {
+  constructor({ scene, collision, lanterns, props, material }) {
     this.scene = scene;
     this.collision = collision;
     this.lanterns = lanterns;
+    this.props = props;
     this.material = material;
     this.builder = new MeshBuilder();
     this.chimneys = [];
@@ -80,6 +81,7 @@ class BuildingKit {
       const d = depth - inset;
       const base = 0.45 + floor * (storey + 0.55);
       builder.box(w, storey, d, wall, { y: base + storey / 2, shade: 0.22 });
+      this.wainscot(w, d, base);
       for (const side of [-1, 1]) {
         for (const front of [-1, 1]) builder.box(0.32, storey, 0.32, TIMBER, { x: (side * w) / 2, y: base + storey / 2, z: (front * d) / 2 });
         builder.box(w + 0.2, 0.26, 0.22, TIMBER, { y: base + storey - 0.2, z: (side * d) / 2 });
@@ -87,7 +89,9 @@ class BuildingKit {
         builder.box(0.2, 0.26, d + 0.2, TIMBER, { x: (side * w) / 2, y: base + storey - 0.2 });
         this.latticeWindow(0, base + 1.75, (side * d) / 2, side > 0 ? 0 : Math.PI, side > 0 && floor === 0 ? 0 : w * 0.5, 0.2 + floor * 0.12);
         this.latticeWindow((side * w) / 2, base + 1.75, 0, (side * Math.PI) / 2, d * 0.44, 0.3 + floor * 0.12);
+        this.flowerBox((side * w) / 2 + side * 0.28, base + 0.98, 0, (side * Math.PI) / 2, d * 0.44);
       }
+      this.eaveBrackets(w, d, base + storey - 0.12);
       const last = floor === floors - 1;
       builder.roof(w + 2.4, d + 2.6, last ? 2.3 + width * 0.09 : 1.5, roof, { y: base + storey, ridge: last ? 0.5 : 0.82, flick: 0.5 });
     }
@@ -104,6 +108,36 @@ class BuildingKit {
       this.lanterns.hang(lanternX, y + 2.95, lanternZ, { size: 0.85, reach: 8, power: 0.8 });
     }
     this.collision.addBlock(x, z, width / 2 + 0.3, depth / 2 + 0.3, yaw, y + floors * 3.7 + 1.6, y + 2.5);
+  }
+
+  /** Weathered boards around the foot of a wall. */
+  wainscot(width, depth, base) {
+    const { builder } = this;
+    for (const side of [-1, 1]) {
+      builder.box(width - 0.3, 0.74, 0.1, '#a4714f', { y: base + 0.37, z: (side * depth) / 2 });
+      builder.box(0.1, 0.74, depth - 0.3, '#a4714f', { x: (side * width) / 2, y: base + 0.37 });
+      for (let seam = 1; seam < width / 0.9; seam += 1) builder.box(0.05, 0.74, 0.14, '#7d5240', { x: seam * 0.9 - width / 2, y: base + 0.37, z: (side * depth) / 2 });
+    }
+  }
+
+  /** Short beam ends that carry the overhanging eaves. */
+  eaveBrackets(width, depth, y) {
+    const count = Math.round(width / 1.6);
+    for (let index = 0; index <= count; index += 1) {
+      for (const side of [-1, 1]) this.builder.box(0.18, 0.2, 0.95, TIMBER, { x: (index / count - 0.5) * width, y, z: side * (depth / 2 + 0.4), rx: side * 0.12 });
+    }
+  }
+
+  flowerBox(x, y, z, ry, width) {
+    const { builder } = this;
+    builder.box(width, 0.24, 0.34, '#8a5236', { x, y, z, ry });
+    const blooms = Math.round(width / 0.42);
+    for (let bloom = 0; bloom < blooms; bloom += 1) {
+      const along = ((bloom + 0.5) / blooms - 0.5) * width;
+      const spot = { x: x + Math.cos(ry) * along, z: z - Math.sin(ry) * along };
+      builder.leaf(0.2, 0.16, 0.2, '#4fa35c', { ...spot, y: y + 0.18 });
+      builder.leaf(0.11, 0.1, 0.11, ['#ff8fb4', '#ffd36b', '#fff4ea'][bloom % 3], { ...spot, y: y + 0.33 });
+    }
   }
 
   latticeWindow(x, y, z, ry, width, glow) {
@@ -130,7 +164,10 @@ class BuildingKit {
     builder.box(0.22, 2.7, 0.3, TIMBER_DARK, { x: 1.2, y: 1.7, z: front + 0.05 });
     for (let strip = -1; strip <= 1; strip += 1) builder.box(0.68, 0.95, 0.06, curtain, { x: strip * 0.74, y: 2.45, z: front + 0.22 });
     builder.box(2.8, 0.2, 1.1, STONE, { y: 0.3, z: front + 0.6 });
-    for (const side of [-1, 1]) builder.pebble(0.42, 0.5, 0.42, '#4fa36a', { x: side * width * 0.42, y: 0.7, z: front + 0.55 });
+    for (const side of [-1, 1]) {
+      builder.tube(0.36, 0.26, 0.42, '#b8693f', { x: side * width * 0.42, y: 0.36, z: front + 0.62, sides: 9 });
+      builder.foliage(0.44, 0.5, 0.44, '#4fa36a', { x: side * width * 0.42, y: 0.92, z: front + 0.62 });
+    }
   }
 
   /** A roadside lamp: a leaning timber post with one paper lantern. */
@@ -143,7 +180,7 @@ class BuildingKit {
     this.builder.pebble(0.34, 0.2, 0.34, STONE, { y: 0.06 });
     const [lanternX, lanternZ] = this.place(x, z, yaw, 0, 0.95);
     this.lanterns.hang(lanternX, y + 2.75, lanternZ, { size: 0.95, reach: 11.5 });
-    this.collision.addPost(x, z, 0.18, y + 3.4, true);
+    this.collision.addPost(x, z, 0.18, y + 3.4, { seeThrough: true });
   }
 
   fence(points, color = '#8a5a44') {
@@ -161,21 +198,6 @@ class BuildingKit {
         for (const rail of [0.45, 0.88]) this.builder.bar([from[0], fromY + rail, from[1]], [to[0], toY + rail, to[1]], 0.055, color);
       }
     }
-  }
-
-  /** Crates, barrels and baskets piled at a corner. */
-  clutter(x, z, yaw, y = this.groundAt(x, z)) {
-    this.builder.at(x, y, z, yaw);
-    this.builder.box(1.1, 0.9, 1.1, '#b9773f', { y: 0.45 });
-    this.builder.box(1.16, 0.12, 1.16, TIMBER, { y: 0.88 });
-    this.builder.box(0.85, 0.75, 0.85, '#cf9250', { x: 0.2, y: 1.3, z: 0.05, ry: 0.4 });
-    this.builder.tube(0.48, 0.42, 1.05, '#8a5236', { x: 1.25, y: 0.52, z: 0.25, sides: 10 });
-    this.builder.tube(0.5, 0.5, 0.1, TIMBER_DARK, { x: 1.25, y: 0.78, z: 0.25, sides: 10 });
-    this.builder.tube(0.55, 0.4, 0.5, '#e3b56b', { x: -1.1, y: 0.25, z: 0.3, sides: 9 });
-    for (let index = 0; index < 5; index += 1) {
-      this.builder.pebble(0.2, 0.2, 0.2, ['#ff8547', '#ffd05a', '#7fc25e'][index % 3], { x: -1.1 + Math.cos(index * 1.3) * 0.25, y: 0.55, z: 0.3 + Math.sin(index * 1.3) * 0.25 });
-    }
-    this.collision.addPost(x, z, 1.2, y + 1.6, true);
   }
 
   finish() {

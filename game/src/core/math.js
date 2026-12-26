@@ -1,4 +1,4 @@
-// Small numeric helpers, seeded randomness and value noise shared by every module.
+// Small numeric helpers, springs, seeded randomness and value noise shared by every module.
 
 const TAU = Math.PI * 2;
 
@@ -17,6 +17,29 @@ const damp = (current, target, rate, dt) => lerp(target, current, Math.exp(-rate
 function angleDelta(from, to) {
   const delta = (to - from) % TAU;
   return delta > Math.PI ? delta - TAU : delta < -Math.PI ? delta + TAU : delta;
+}
+
+/** A damped spring: feed it knocks through `speed`, then let it settle toward a target. */
+class Spring {
+  constructor(stiffness, damping) {
+    this.stiffness = stiffness;
+    this.damping = damping;
+    this.value = 0;
+    this.speed = 0;
+  }
+
+  step(target, dt) {
+    this.speed += ((target - this.value) * this.stiffness - this.speed * this.damping) * dt;
+    this.value += this.speed * dt;
+    return this;
+  }
+
+  /** Stops hard at the end of its travel. */
+  limit(low, high) {
+    if (this.value < low || this.value > high) this.speed = 0;
+    this.value = clamp(this.value, low, high);
+    return this;
+  }
 }
 
 /** Mulberry32: the same seed always lays out the same island. */

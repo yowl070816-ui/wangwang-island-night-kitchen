@@ -19,9 +19,9 @@ class HarborLandmark {
     this.buildBoat(-70, 300, 1.9, '#e2574c', 1.1);
     this.buildBoat(48, 318, 1.2, '#f0a63c', 1.2);
     this.buildBoat(-150, 268, 2.4, '#5a6fd0', 1.1);
-    kit.clutter(-34, 218, 0.3);
-    kit.clutter(-9, 217, -0.6);
-    kit.clutter(-58, 214, 1.2);
+    kit.props.addPile(-34, 218, 0.3);
+    kit.props.addPile(-9, 217, -0.6);
+    kit.props.addPile(-58, 214, 1.2);
     kit.addSign('渔港夜市', -22, 9.2, 187.5, 0, { width: 6.4, height: 1.7, background: '#fff0cf', ink: '#b63f32', glow: 0.7 });
     kit.finish();
   }
@@ -94,7 +94,7 @@ class HarborLandmark {
       kit.builder.at(x, y, z);
       kit.builder.tube(0.12, 0.2, 7.4, TIMBER, { y: 3.7, sides: 7 });
       kit.builder.pebble(0.24, 0.24, 0.24, '#ffd166', { y: 7.5 });
-      kit.collision.addPost(x, z, 0.22, y + 7, true);
+      kit.collision.addPost(x, z, 0.22, y + 7, { seeThrough: true });
     }
     const line = (a, b, count) => kit.lanterns.hangString([masts[a][0], 9.6, masts[a][1]], [masts[b][0], 9.6, masts[b][1]], count, { tints, sag: 1.5 });
     line(0, 1, 5);

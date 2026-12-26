@@ -5,6 +5,7 @@ const ISLAND_UNIFORMS = {
   uTime: { value: 0 },
   uNight: { value: 0 },
   uWind: { value: 1 },
+  uParting: { value: new THREE.Vector4(0, 0, 0, 1) },
   uLanternMap: { value: null },
   uFieldMap: { value: null },
   uRimColor: { value: new THREE.Color('#ffb27a') },
@@ -31,6 +32,7 @@ const CUTAWAY_REACH = 4.4;
 const VERTEX_HEADER = /* glsl */ `
   uniform float uTime;
   uniform float uWind;
+  uniform vec4 uParting;
   varying vec3 vIsland;
   #ifdef USE_GLOW
     attribute float glow;
@@ -49,6 +51,14 @@ const VERTEX_SWAY = /* glsl */ `
     float wave = sin(uTime * 1.6 - root.x * 0.09 - root.z * 0.06) + 0.45 * sin(uTime * 3.7 + root.x * 0.7 + root.z * 0.5);
     float bend = max(position.y, 0.0) * SWAY;
     transformed += gust * wave * bend * bend * uWind;
+    #ifdef PARTS
+      vec3 aside = root - uParting.xyz;
+      float pressed = smoothstep(uParting.w, uParting.w * 0.45, length(aside.xz)) * step(abs(aside.y), 2.2);
+      vec3 lean = vec3(aside.x, 0.0, aside.z) / (length(aside.xz) + 0.05);
+      lean = (lean * mat3(instanceMatrix)) / dot(instanceMatrix[0].xyz, instanceMatrix[0].xyz);
+      transformed += lean * pressed * min(max(position.y, 0.0) * PARTS, 3.2);
+      transformed.y *= 1.0 - 0.6 * pressed * step(0.8, PARTS);
+    #endif
   #endif
 `;
 
@@ -136,15 +146,16 @@ const FRAGMENT_RIM = /* glsl */ `
 
 /**
  * A toon material wired into the island's shared lighting.
- * `sway` bends vertices in the wind by height, `glow` reads per-vertex night windows,
+ * `sway` bends vertices in the wind by height, `parts` makes instanced plants bow away from the traveller (1 flattens a tuft), `glow` reads per-vertex night windows,
  * `rim` outlines characters with sky light, `ground` paints the road field and
  * `inked: false` keeps the outline pass off fine things such as grass. Anything closer to the lens
  * than CUTAWAY_REACH is sliced away so posts and eaves never block the view, unless `cutaway` is off.
  */
-function createToonMaterial({ sway = 0, glow = false, rim = 0, ground = false, inked = true, cutaway = true, ...parameters } = {}) {
+function createToonMaterial({ sway = 0, parts = 0, glow = false, rim = 0, ground = false, inked = true, cutaway = true, ...parameters } = {}) {
   const material = new THREE.MeshToonMaterial({ gradientMap: TOON_RAMP, vertexColors: true, ...parameters });
   material.defines.WORLD_SIZE = WORLD_SIZE.toFixed(1);
   if (sway) material.defines.SWAY = sway.toFixed(4);
+  if (parts) material.defines.PARTS = parts.toFixed(2);
   if (glow) material.defines.USE_GLOW = '';
   if (rim) material.defines.RIM = rim.toFixed(3);
   if (ground) material.defines.GROUND = '';

@@ -88,8 +88,8 @@ class BambooLandmark {
     }
     for (let spray = 0; spray < 14; spray += 1) {
       const angle = spray * 2.4;
-      const reach = 0.7 + (spray % 3) * 0.35;
-      culm.leaf(1.15, 0.36, 0.55, ['#4fbf7a', '#7ed36a', '#3aa877'][spray % 3], { x: Math.cos(angle) * reach, z: Math.sin(angle) * reach, y: height - 6.5 + spray * 0.58, ry: -angle, rz: -0.35 });
+      const reach = 0.75 + (spray % 3) * 0.4;
+      culm.leaf(1.15, 0.15, 0.42, ['#4fbf7a', '#7ed36a', '#3aa877'][spray % 3], { x: Math.cos(angle) * reach, z: Math.sin(angle) * reach, y: height - 6.8 + spray * 0.58, ry: -angle, rz: -0.3 - (spray % 4) * 0.12 });
     }
     const random = createRandom(311);
     const spots = [];
@@ -103,9 +103,9 @@ class BambooLandmark {
       if (Math.hypot(x - 144, z + 72) < 7.5 || Math.hypot(x - 184, z + 78) < 5 || Math.hypot(x - 152, z + 96) < 7 || Math.hypot(x - 164, z + 66) < 5) continue;
       if (spots.some((spot) => Math.hypot(spot[0] - x, spot[1] - z) < 1.15)) continue;
       spots.push([x, z, random.range(0.78, 1.28)]);
-      this.kit.collision.addPost(x, z, 0.2, 40, true);
+      this.kit.collision.addPost(x, z, 0.2, 40, { seeThrough: true, yields: true });
     }
-    const mesh = new THREE.InstancedMesh(culm.toGeometry(), createToonMaterial({ sway: 0.055 }), spots.length);
+    const mesh = new THREE.InstancedMesh(culm.toGeometry(), createToonMaterial({ sway: 0.055, parts: 0.42 }), spots.length);
     const matrix = new THREE.Matrix4();
     const scale = new THREE.Vector3();
     spots.forEach(([x, z, size], index) => {

@@ -21,6 +21,7 @@ Then open <http://localhost:8080>, or skip the server and double-click `game/ind
 - Five landmarks you can recognise from across the map: Lantern Harbor, Mirror Terraces, Whisper Bamboo, Yuzu Springs and Cloudtop Light.
 - A coast road, a mountain road and steep walking trails, all crossable on foot or by cart with no loading.
 - Five orders with their own dish, places, customer and kitchen game. Being late only costs stars, never the story.
+- A world that pushes back: crates, barrels and melons tumble, roll and float; the cart rides on springs, drifts on a steered brake, swings round when it clips a wall and shoulders its way through bamboo.
 - Ten hidden bone badges; each one enlarges the cart's steam boost.
 - An evening that turns to night as you play, while lanterns, windows and fireflies come on.
 - Progress is kept in the browser. If storage is blocked, the game simply plays without it.
@@ -32,7 +33,7 @@ Then open <http://localhost:8080>, or skip the server and double-click `game/ind
 | W A S D | walk | drive and steer |
 | Mouse | look around | look around |
 | Shift | run | steam boost |
-| Space | jump | brake |
+| Space | jump | brake; steer as well to drift |
 | E | use, talk, hop on | hop off, use |
 | H | woof | honk |
 | R | | put a stuck cart back on the road |
@@ -42,8 +43,8 @@ Then open <http://localhost:8080>, or skip the server and double-click `game/ind
 
 | Folder | What lives there |
 | --- | --- |
-| `game/src/world` | terrain, roads, landmarks, plants, townsfolk, sea, collision |
-| `game/src/player`, `game/src/vehicle` | Bao, the chase camera, the cart and its suspension |
+| `game/src/world` | terrain, roads, landmarks, plants, townsfolk, sea, collision, loose props |
+| `game/src/player`, `game/src/vehicle` | Bao, the chase camera, the cart, its suspension and tyre marks |
 | `game/src/quests`, `game/src/cooking` | orders, route finding, badges, the kitchen games |
 | `game/src/render` | toon materials, sky and day cycle, ink outlines, bloom and grading |
 | `game/src/audio` | all music and sound, synthesised with WebAudio |

@@ -18,6 +18,7 @@ class ChaseCamera {
     this.focus = new THREE.Vector3();
     this.idleLook = 9;
     this.shake = 0;
+    this.shakePhase = 0;
   }
 
   snapBehind(position, yaw) {
@@ -53,7 +54,8 @@ class ChaseCamera {
     const free = this.clearDistance(wanted);
     this.distance = free < this.distance ? damp(this.distance, free, 28, dt) : damp(this.distance, free, 4, dt);
     this.aim(Math.min(this.distance, free + 0.3));
-    this.shake = damp(this.shake, 0, 6, dt);
+    this.shake = damp(this.shake, 0, 7, dt);
+    this.shakePhase += dt * 46;
     this.lens.fov = damp(this.lens.fov, rig.fov + (driving ? clamp(speed - 12, 0, 14) * 0.9 : 0), 4, dt);
     this.lens.updateProjectionMatrix();
   }
@@ -79,7 +81,9 @@ class ChaseCamera {
     const direction = this.direction();
     this.lens.position.copy(this.focus).addScaledVector(direction, distance);
     this.lens.lookAt(this.focus.x, this.focus.y, this.focus.z);
-    if (this.shake > 0.01) this.lens.rotateZ(Math.sin(performance.now() * 0.05) * this.shake * 0.02);
+    if (this.shake < 0.01) return;
+    this.lens.position.y += Math.sin(this.shakePhase) * this.shake * 0.09;
+    this.lens.rotateZ(Math.sin(this.shakePhase * 0.8) * this.shake * 0.014);
   }
 
   /** A slow aerial drift for the title and the ending. */

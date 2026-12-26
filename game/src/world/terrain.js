@@ -115,7 +115,7 @@ class Terrain {
     const patch = fractalNoise(x * 0.03 + 11, z * 0.03, 3) + 0.25 * valueNoise(x * 0.31, z * 0.31);
     target.set('#5fae63').lerp(Terrain.shade.set('#a4c95a'), smoothstep(-0.25, 0.45, patch));
     target.lerp(Terrain.shade.set('#3f8f74'), smoothstep(24, 58, height) * 0.75);
-    target.lerp(Terrain.shade.set('#d99a5b'), smoothstep(26, 0, Math.hypot(x + 158, z - 82) - 34) * 0.42);
+    target.lerp(Terrain.shade.set('#9ab65a'), smoothstep(26, 0, Math.hypot(x + 158, z - 82) - 34) * 0.3);
     target.lerp(Terrain.shade.set('#3aa07a'), smoothstep(26, 0, Math.hypot(x - 166, z + 72) - 26) * 0.6);
     target.lerp(Terrain.shade.set('#8d7f9e'), smoothstep(0.62, 0.95, slope));
     target.lerp(Terrain.shade.set('#f3d9a0'), smoothstep(2.3, 1.3, height));

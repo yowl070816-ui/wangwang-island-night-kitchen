@@ -234,9 +234,12 @@ class NightKitchenGame {
     const { input, player, cart, camera } = this;
     if (this.driving) this.driveCart(dt);
     else {
-      player.walk(input, camera.yaw, this.time, dt);
+      player.walk(input, camera.yaw, cart, this.time, dt);
       cart.idle(this.time, dt);
     }
+    this.island.props.update(dt, { cart, pup: player, onFoot: !this.driving, audio: this.audio });
+    camera.shake = Math.max(camera.shake, this.driving ? cart.jolt : 0);
+    cart.jolt = 0;
     const heading = this.driving ? cart.yaw : player.yaw;
     camera.follow(this.traveller, { look, driving: this.driving, heading, speed: this.driving ? cart.speed : 0 }, dt);
     this.offerInteraction();
@@ -373,7 +376,9 @@ class NightKitchenGame {
     this.dayCycle.apply(focus, reach);
     this.puffs.update(dt);
     this.skyLanterns.update(this.time);
-    this.island.update(this.time, dt, { camera: lens, focus: this.traveller, cart: this.cart.position, dayCycle: this.dayCycle, viewportHeight: this.viewportHeight });
+    ISLAND_UNIFORMS.uParting.value.set(this.traveller.x, this.traveller.y, this.traveller.z, this.driving ? 2.3 : 0.95);
+    const movers = [{ position: this.cart.position, room: 4.6 }, { position: this.player.position, room: 1.7 }];
+    this.island.update(this.time, dt, { camera: lens, focus: this.traveller, movers, dayCycle: this.dayCycle, viewportHeight: this.viewportHeight });
     this.audio.update({
       height: this.traveller.y, driving: this.driving, speed: Math.abs(this.cart.speed), throttle: Math.abs(this.input.axis('back', 'forward')),
       night: ISLAND_UNIFORMS.uNight.value, isPlaying: this.mode === MODES.PLAY,

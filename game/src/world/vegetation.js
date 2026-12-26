@@ -6,52 +6,65 @@ const CUSTOMER_CLEARING = 7.5;
 const GRASS_SIGHT = 100;
 const GRASS_BLADES = 11;
 
+/** A flared trunk with roots, shared by every broad tree and fir. */
+function plantTrunk(tree, color, radius) {
+  tree.tube(radius * 0.46, radius * 0.78, 3.4, color, { y: 1.7, sides: 8, smooth: true });
+  tree.tube(radius * 0.74, radius * 1.5, 0.5, color, { y: 0.2, sides: 8, smooth: true });
+}
+
 const FLORA = {
   roundTree() {
     const tree = new MeshBuilder();
-    tree.tube(0.2, 0.42, 3.4, '#7a4a3a', { y: 1.6, sides: 7 });
-    tree.bar([0, 2, 0], [1.2, 3.6, 0.3], 0.13, '#7a4a3a');
-    tree.pebble(1.9, 1.6, 1.9, '#4fa95c', { y: 4.4 });
-    tree.pebble(1.35, 1.15, 1.35, '#6cc264', { x: 1.25, y: 4.1, z: 0.4 });
-    tree.pebble(1.3, 1.1, 1.3, '#3f9660', { x: -1.15, y: 4, z: -0.35 });
-    tree.pebble(1.25, 1.05, 1.25, '#86d06a', { x: 0.15, y: 5.55, z: 0.25 });
+    plantTrunk(tree, '#7a4a3a', 0.4);
+    tree.bar([0, 2, 0], [1.3, 3.5, 0.3], 0.13, '#7a4a3a');
+    tree.bar([0, 1.8, 0], [-1.2, 3.3, -0.4], 0.11, '#7a4a3a');
+    tree.foliage(1.75, 1.45, 1.75, '#4aa55c', { y: 4.5 });
+    tree.foliage(1.25, 0.95, 1.25, '#58b35f', { x: 1.45, y: 4, z: 0.35, ry: 1 });
+    tree.foliage(1.2, 0.92, 1.2, '#3f9660', { x: -1.35, y: 3.85, z: -0.4, ry: 2 });
+    tree.foliage(1.2, 0.92, 1.2, '#74c766', { x: 0.2, y: 5.6, z: 0.2, ry: 4 });
+    tree.foliage(0.7, 0.5, 0.7, '#8ad86e', { x: 0.75, y: 5.95, z: -0.55, ry: 5 });
     return tree;
   },
   mapleTree() {
     const tree = new MeshBuilder();
-    tree.tube(0.18, 0.4, 3.2, '#6b3f40', { y: 1.5, sides: 7 });
-    tree.bar([0, 1.8, 0], [-1.3, 3.5, -0.3], 0.12, '#6b3f40');
-    tree.pebble(2, 1.3, 1.9, '#f07a3e', { y: 4.1 });
-    tree.pebble(1.45, 0.95, 1.4, '#ff9d4a', { x: -1.4, y: 3.9, z: -0.3 });
-    tree.pebble(1.3, 0.9, 1.3, '#e2564a', { x: 1.3, y: 4.4, z: 0.4 });
-    tree.pebble(1.15, 0.8, 1.1, '#ffbe5c', { x: 0.1, y: 5.15 });
+    plantTrunk(tree, '#6b3f40', 0.36);
+    tree.bar([0, 1.7, 0], [-1.6, 3.3, -0.3], 0.12, '#6b3f40');
+    tree.bar([0, 2, 0], [1.5, 3.6, 0.4], 0.11, '#6b3f40');
+    tree.foliage(1.7, 0.95, 1.65, '#f07a3e', { y: 4.25 });
+    tree.foliage(1.3, 0.62, 1.25, '#ff9d4a', { x: -1.75, y: 3.65, z: -0.3, ry: 1 });
+    tree.foliage(1.2, 0.6, 1.2, '#e2564a', { x: 1.65, y: 4, z: 0.4, ry: 2 });
+    tree.foliage(1.05, 0.55, 1.05, '#ec6a40', { x: 0.1, y: 3.6, z: 1.45, ry: 3 });
+    tree.foliage(1.2, 0.68, 1.15, '#ffb455', { x: 0.1, y: 5.15, ry: 4 });
     return tree;
   },
   pine() {
     const tree = new MeshBuilder();
-    tree.tube(0.16, 0.34, 2.4, '#5e3b3d', { y: 1.1, sides: 6 });
-    ['#2f7d6b', '#38917a', '#46a586', '#5dbb92'].forEach((color, tier) => {
-      tree.tube(0.12, 2 - tier * 0.4, 2, color, { y: 2.5 + tier * 1.25, sides: 8, ry: tier * 0.4 });
+    plantTrunk(tree, '#5e3b3d', 0.32);
+    ['#2b7566', '#328470', '#3b957b', '#48a687', '#60bd95'].forEach((color, tier) => {
+      tree.bough(2.05 - tier * 0.36, 1.85 - tier * 0.12, color, { y: 1.55 + tier * 1.02, ry: tier * 0.9 });
     });
     return tree;
   },
   palm() {
     const tree = new MeshBuilder();
-    for (let ring = 0; ring < 6; ring += 1) tree.tube(0.18, 0.25, 0.95, ring % 2 ? '#a9774f' : '#96663f', { x: ring * ring * 0.035, y: 0.45 + ring * 0.9, sides: 7, rz: -ring * 0.035 });
-    for (let frond = 0; frond < 8; frond += 1) {
-      const angle = (frond / 8) * TAU;
-      const color = frond % 2 ? '#5cc27a' : '#3fa874';
-      tree.box(1.7, 0.07, 0.62, color, { x: 0.95 + Math.cos(angle) * 0.85, y: 5.45, z: Math.sin(angle) * 0.85, ry: -angle, rz: 0.12 });
-      tree.box(1.5, 0.06, 0.4, color, { x: 0.95 + Math.cos(angle) * 2.25, y: 5.2, z: Math.sin(angle) * 2.25, ry: -angle, rz: -0.45 });
+    const rings = 6;
+    for (let ring = 0; ring < rings; ring += 1) {
+      const t = ring / rings;
+      tree.tube(0.24 - t * 0.07, 0.17 - t * 0.05, 1, ring % 2 ? '#a9774f' : '#9a6a44', { x: t * t * 1.25, y: 0.4 + ring * 0.92, sides: 7, rz: -t * 0.4, smooth: true, open: true });
     }
-    for (let nut = 0; nut < 3; nut += 1) tree.ball(0.2, 0.22, 0.2, '#e08a3c', { x: 0.95 + Math.cos(nut * 2) * 0.26, y: 5.2, z: Math.sin(nut * 2) * 0.26 });
+    for (let frond = 0; frond < 10; frond += 1) {
+      const isUpper = frond > 6;
+      const angle = isUpper ? frond * 1.57 + 0.4 : (frond / 7) * TAU;
+      tree.frond(isUpper ? 2.3 : 3.1, ['#3fa874', '#52b87a', '#69c97e'][frond % 3], { x: 1.1, y: 5.55, ry: -angle, rz: isUpper ? 0.45 : 0.05 + (frond % 3) * 0.1 });
+    }
+    for (let nut = 0; nut < 4; nut += 1) tree.leaf(0.2, 0.22, 0.2, nut % 2 ? '#e08a3c' : '#c9743a', { x: 1.08 + Math.cos(nut * 1.6) * 0.24, y: 5.32, z: Math.sin(nut * 1.6) * 0.24 });
     return tree;
   },
   bush() {
     const bush = new MeshBuilder();
-    bush.pebble(0.85, 0.62, 0.8, '#4aa564', { y: 0.42 });
-    bush.pebble(0.6, 0.5, 0.6, '#69bf66', { x: 0.62, y: 0.38, z: 0.2 });
-    for (let bloom = 0; bloom < 6; bloom += 1) bush.pebble(0.12, 0.12, 0.12, bloom % 2 ? '#ffd9ec' : '#ff8fb4', { x: Math.cos(bloom * 1.1) * 0.6, y: 0.75 + (bloom % 3) * 0.1, z: Math.sin(bloom * 1.1) * 0.6 });
+    bush.foliage(0.82, 0.6, 0.78, '#46a062', { y: 0.42 });
+    bush.foliage(0.58, 0.46, 0.58, '#62ba66', { x: 0.62, y: 0.36, z: 0.2, ry: 1 });
+    for (let bloom = 0; bloom < 5; bloom += 1) bush.leaf(0.12, 0.12, 0.12, bloom % 2 ? '#ffd9ec' : '#ff8fb4', { x: Math.cos(bloom * 1.1) * 0.6, y: 0.75 + (bloom % 3) * 0.1, z: Math.sin(bloom * 1.1) * 0.6 });
     return bush;
   },
   rock() {
@@ -100,9 +113,10 @@ function createGrassGeometry() {
 }
 
 class Vegetation {
-  constructor(scene, collision) {
+  constructor(scene, collision, props) {
     this.scene = scene;
     this.collision = collision;
+    this.props = props;
     this.terrain = collision.terrain;
     this.random = createRandom(20261224);
     this.grassPatches = [];
@@ -117,6 +131,7 @@ class Vegetation {
     if (Math.hypot(x - TERRACE_HILL.x, z - TERRACE_HILL.z) < 62) return false;
     if (Math.hypot(x - LOOKOUT.x, z - LOOKOUT.z) < 13) return false;
     if (ORDERS.some(({ customer }) => Math.hypot(x - customer.x, z - customer.z) < CUSTOMER_CLEARING)) return false;
+    if (this.props.isNear(x, z, clearance + 0.9)) return false;
     const probe = { x, z };
     const push = this.collision.pushOut(probe, clearance, height);
     return push.x === 0 && push.z === 0;
@@ -148,19 +163,22 @@ class Vegetation {
         if (!type || slope > 0.95 || !this.isPlantable(x, z, 2.7)) continue;
         const scale = random.range(0.85, 1.45);
         lists[type].push({ x, z, scale, tint: random.range(0.86, 1.12) });
-        this.collision.addPost(x, z, 0.4 * scale, terrain.heightAt(x, z) + 4, true);
+        this.collision.addPost(x, z, 0.4 * scale, terrain.heightAt(x, z) + 4, { seeThrough: true });
       } else if (kind < 0.86) {
         if (slope < 0.9 && this.isPlantable(x, z, 0.9)) lists.bush.push({ x, z, scale: random.range(0.7, 1.35), tint: random.range(0.85, 1.12) });
       } else if (this.isPlantable(x, z, 1.4)) {
         const scale = random.range(0.6, slope > 0.6 ? 2.6 : 1.3);
         lists.rock.push({ x, z, scale, tint: random.range(0.86, 1.08) });
-        if (scale > 0.9) this.collision.addPost(x, z, scale, terrain.heightAt(x, z) + scale, true);
+        if (scale > 0.9) this.collision.addPost(x, z, scale, terrain.heightAt(x, z) + scale, { seeThrough: true });
       }
     }
     this.plantSeaStacks(lists.rock);
     const material = createToonMaterial({ sway: 0.075 });
-    const still = createToonMaterial();
-    for (const [name, spots] of Object.entries(lists)) this.plantDistricts(FLORA[name]().toGeometry(), name === 'rock' ? still : material, spots, DISTRICT_SIZE, true);
+    const special = { rock: createToonMaterial(), bush: createToonMaterial({ sway: 0.075, parts: 0.5 }) };
+    for (const [name, spots] of Object.entries(lists)) {
+      const districts = this.plantDistricts(FLORA[name]().toGeometry(), special[name] ?? material, spots, DISTRICT_SIZE, true);
+      if (name === 'bush') districts.forEach((district) => district.layers.set(1));
+    }
   }
 
   /** Tall rocks standing in the surf, breaking up the horizon. */
@@ -221,8 +239,8 @@ class Vegetation {
       if (patch > 0.42 && random.next() < 0.22) flowers.push({ x, z, scale: random.range(0.9, 1.5), color: petals[Math.floor((valueNoise(x * 0.03, z * 0.03) * 0.5 + 0.5) * petals.length * 0.999)] });
       else grass.push({ x, z, scale: random.range(0.8, 1.5), tint: random.range(0.92, 1.1), isGrass: true });
     }
-    const material = createToonMaterial({ sway: 0.62, inked: false });
-    const leafy = createToonMaterial({ sway: 0.7, inked: false, side: THREE.DoubleSide });
+    const material = createToonMaterial({ sway: 0.62, parts: 0.9, inked: false });
+    const leafy = createToonMaterial({ sway: 0.7, parts: 0.9, inked: false, side: THREE.DoubleSide });
     this.grassPatches = [
       ...this.plantDistricts(createGrassGeometry(), leafy, grass, GRASS_DISTRICT, false),
       ...this.plantDistricts(FLORA.flower().toGeometry(), material, flowers, GRASS_DISTRICT, false),

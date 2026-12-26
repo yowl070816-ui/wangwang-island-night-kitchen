@@ -44,7 +44,7 @@ class LighthouseLandmark {
     this.buildTower(SUMMIT.x, SUMMIT.z - 4);
     this.buildLookout();
     kit.house({ x: 33, z: -103, yaw: -0.9, width: 8, depth: 6.6, roof: '#2c7f8c', curtain: '#e8743b', chimney: true });
-    kit.clutter(24, -112, 0.5);
+    kit.props.addPile(24, -112, 0.5);
     kit.finish();
   }
 

@@ -65,14 +65,14 @@ class OnsenLandmark {
         kit.builder.at(x, y, z);
         kit.builder.tube(0.1, 0.16, 6.4, '#c8402f', { y: 3.2, sides: 7 });
         kit.builder.ball(0.2, 0.2, 0.2, '#ffd166', { y: 6.5 });
-        kit.collision.addPost(x, z, 0.2, y + 6, true);
+        kit.collision.addPost(x, z, 0.2, y + 6, { seeThrough: true });
       }
       const y = kit.groundAt(x, middle) + 6.5;
       kit.lanterns.hangString([x, y, middle - 6.6], [x, y, middle + 6.6], 7, { tints, sag: 1.1, reach: 7.5 });
       if (x < -124) kit.lanterns.hangString([x, y, middle + 6.6], [x + 9, y, middle - 6.6], 7, { tints: ['#ffd9a0', '#ffffff'], sag: 1.3, size: 0.5, reach: 5 });
     }
-    kit.clutter(-148, 75.5, 0.4);
-    kit.clutter(-126, 92.5, -0.5);
+    kit.props.addPile(-148, 75.5, 0.4);
+    kit.props.addPile(-126, 92.5, -0.5);
   }
 
   buildGate(x, z, yaw) {
@@ -110,7 +110,7 @@ class OnsenLandmark {
     kit.scene.add(surface);
     for (let vent = 0; vent < 3; vent += 1) this.steamVents.push({ x: x + Math.cos(vent * 2.1) * radius * 0.45, y: y + 0.5, z: z + Math.sin(vent * 2.1) * radius * 0.45, size: 1.5 });
     for (const side of [0.6, 2.7, 4.6]) kit.lanterns.hang(x + Math.cos(side) * (radius + 1), y + 0.85, z + Math.sin(side) * (radius + 1), { size: 0.8, reach: 8 });
-    kit.collision.addPost(x, z, radius - 0.3, y + 0.9, true);
+    kit.collision.addPost(x, z, radius - 0.3, y + 0.9, { seeThrough: true });
   }
 
   update() {}

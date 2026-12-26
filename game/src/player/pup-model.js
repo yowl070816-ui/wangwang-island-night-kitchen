@@ -20,6 +20,9 @@ class PupModel {
     this.light = new THREE.PointLight('#ff9d4c', 0, 13, 1.3);
     this.light.position.set(-0.6, 3.2, -0.8);
     this.body.add(this.light);
+    this.earLift = new Spring(120, 7);
+    this.earSwing = new Spring(90, 6);
+    this.tailLift = new Spring(60, 5);
     this.stride = 0;
     this.squash = 0;
   }
@@ -33,13 +36,23 @@ class PupModel {
 
   buildBody() {
     return new MeshBuilder()
-      .tube(0.23, 0.33, 0.56, FUR, { y: 0.56, sides: 14, smooth: true })
-      .ball(0.33, 0.2, 0.3, FUR, { y: 0.34 })
-      .ball(0.29, 0.34, 0.14, APRON, { y: 0.52, z: 0.2 })
-      .box(0.24, 0.13, 0.05, '#fff2d5', { y: 0.46, z: 0.335, rx: -0.1 })
-      .torus(0.31, 0.035, '#157a78', { y: 0.55, rx: Math.PI / 2 })
-      .torus(0.21, 0.085, SCARF, { y: 0.84, rx: Math.PI / 2 })
-      .box(0.15, 0.3, 0.05, SCARF, { x: 0.1, y: 0.7, z: 0.27, rz: 0.25, rx: -0.15 });
+      .ball(0.27, 0.32, 0.24, FUR, { y: 0.62 })
+      .ball(0.325, 0.27, 0.295, FUR, { y: 0.42 })
+      .ball(0.24, 0.22, 0.12, '#fff6e6', { y: 0.68, z: 0.155 })
+      .ball(0.305, 0.27, 0.17, APRON, { y: 0.43, z: 0.165 })
+      .ball(0.2, 0.17, 0.07, APRON, { y: 0.65, z: 0.225 })
+      .ball(0.125, 0.085, 0.03, '#fff2d5', { y: 0.42, z: 0.325 })
+      .bead(0.035, 0.028, 0.015, '#157a78', { y: 0.4, z: 0.352 })
+      .bead(0.016, 0.02, 0.012, '#157a78', { x: -0.035, y: 0.44, z: 0.35 })
+      .bead(0.016, 0.02, 0.012, '#157a78', { y: 0.45, z: 0.35 })
+      .bead(0.016, 0.02, 0.012, '#157a78', { x: 0.035, y: 0.44, z: 0.35 })
+      .torus(0.305, 0.026, '#157a78', { y: 0.53, rx: Math.PI / 2, sy: 0.93 })
+      .ball(0.1, 0.055, 0.04, '#157a78', { x: -0.09, y: 0.55, z: -0.29, rz: 0.4 })
+      .ball(0.1, 0.055, 0.04, '#157a78', { x: 0.09, y: 0.55, z: -0.29, rz: -0.4 })
+      .torus(0.2, 0.08, SCARF, { y: 0.85, rx: Math.PI / 2 })
+      .ball(0.07, 0.06, 0.05, '#d9402f', { x: 0.1, y: 0.8, z: 0.24 })
+      .ball(0.075, 0.15, 0.03, SCARF, { x: 0.15, y: 0.68, z: 0.27, rz: 0.3, rx: -0.2 })
+      .ball(0.065, 0.12, 0.03, '#d9402f', { x: 0.05, y: 0.69, z: 0.285, rz: -0.15, rx: -0.2 });
   }
 
   buildHead() {
@@ -48,29 +61,40 @@ class PupModel {
       .ball(0.25, 0.26, 0.2, CARAMEL, { x: 0.2, y: 0.42, z: 0.2 })
       .ball(0.21, 0.155, 0.19, '#fff6e6', { y: 0.22, z: 0.36 })
       .ball(0.075, 0.055, 0.05, INK, { y: 0.29, z: 0.54 })
-      .box(0.11, 0.05, 0.05, '#ff8a86', { y: 0.13, z: 0.5, rx: 0.4 })
+      .ball(0.022, 0.018, 0.012, '#ffffff', { x: -0.025, y: 0.315, z: 0.583 })
+      .torus(0.045, 0.011, INK, { x: -0.045, y: 0.205, z: 0.535, arc: Math.PI, rz: Math.PI, sides: 8 })
+      .torus(0.045, 0.011, INK, { x: 0.045, y: 0.205, z: 0.535, arc: Math.PI, rz: Math.PI, sides: 8 })
+      .ball(0.05, 0.06, 0.03, '#ff8a86', { y: 0.125, z: 0.5, rx: -0.3 })
       .torus(0.415, 0.05, '#fff6e6', { y: 0.5, rx: Math.PI / 2 - 0.12, sides: 26 })
       .ball(0.06, 0.06, 0.04, SCARF, { y: 0.55, z: 0.42 })
       .box(0.08, 0.26, 0.04, '#fff6e6', { x: -0.05, y: 0.44, z: -0.44, rz: 0.35 })
       .box(0.08, 0.24, 0.04, '#fff6e6', { x: 0.08, y: 0.43, z: -0.44, rz: -0.35 });
     for (const side of [-1, 1]) {
-      head.ball(0.058, 0.085, 0.04, INK, { x: side * 0.175, y: 0.36, z: 0.375 });
-      head.ball(0.02, 0.026, 0.015, '#ffffff', { x: side * 0.16, y: 0.395, z: 0.413 });
+      head.ball(0.062, 0.088, 0.04, INK, { x: side * 0.175, y: 0.36, z: 0.375 });
+      head.ball(0.024, 0.03, 0.015, '#ffffff', { x: side * 0.175 - 0.018, y: 0.395, z: 0.41 });
+      head.bead(0.012, 0.014, 0.01, '#ffe2c2', { x: side * 0.175 + 0.02, y: 0.33, z: 0.413 });
+      head.ball(0.05, 0.018, 0.02, '#b9683a', { x: side * 0.18, y: 0.475, z: 0.355, rz: side * -0.25 });
       head.ball(0.075, 0.042, 0.03, '#ffa58c', { x: side * 0.29, y: 0.235, z: 0.3 });
     }
     return head;
   }
 
   buildEar(side) {
-    return new MeshBuilder().ball(0.12, 0.23, 0.09, side > 0 ? CARAMEL : FUR, { x: side * 0.07, y: -0.12, rz: side * 0.35 });
+    return new MeshBuilder()
+      .ball(0.13, 0.26, 0.085, side > 0 ? CARAMEL : '#efc58c', { x: side * 0.08, y: -0.15, rz: side * 0.32 })
+      .ball(0.075, 0.17, 0.05, '#ffb9a2', { x: side * 0.05, y: -0.17, z: 0.045, rz: side * 0.32 });
   }
 
   buildArm() {
-    return new MeshBuilder().ball(0.085, 0.2, 0.09, FUR, { y: -0.16 }).ball(0.095, 0.085, 0.1, '#fff6e6', { y: -0.34, z: 0.02 });
+    const arm = new MeshBuilder().ball(0.09, 0.2, 0.095, FUR, { y: -0.15 }).ball(0.1, 0.09, 0.105, '#fff6e6', { y: -0.33, z: 0.02 });
+    for (const toe of [-0.045, 0, 0.045]) arm.bead(0.03, 0.035, 0.03, '#fff6e6', { x: toe, y: -0.385, z: 0.085 });
+    return arm;
   }
 
   buildLeg() {
-    return new MeshBuilder().ball(0.105, 0.2, 0.115, FUR, { y: -0.14 }).ball(0.12, 0.08, 0.17, '#fff6e6', { y: -0.27, z: 0.05 });
+    const leg = new MeshBuilder().ball(0.115, 0.2, 0.125, FUR, { y: -0.13 }).ball(0.12, 0.08, 0.17, '#fff6e6', { y: -0.27, z: 0.05 });
+    for (const toe of [-0.06, 0, 0.06]) leg.bead(0.042, 0.045, 0.045, '#fff6e6', { x: toe, y: -0.275, z: 0.195 - Math.abs(toe) * 0.3 });
+    return leg;
   }
 
   buildTail() {
@@ -90,8 +114,8 @@ class PupModel {
       .tube(0.08, 0.07, 0.05, TIMBER_DARK, { x: -0.24, y: 0.75, z: -0.42, sides: 8 });
   }
 
-  /** `speed` in m/s drives the gait; `mode` is walk, air, drive or cheer. */
-  animate(time, dt, speed, mode) {
+  /** `speed` drives the gait, `climb` (m/s upward) tosses ears and tail; `mode` is walk, air, drive or cheer. */
+  animate(time, dt, { speed, climb, mode }) {
     this.stride += dt * (4 + speed * 1.35);
     const swing = mode === 'walk' ? clamp(speed / 4.5, 0, 1) : 0;
     const step = Math.sin(this.stride) * swing;
@@ -101,11 +125,16 @@ class PupModel {
     this.body.position.y = Math.abs(Math.cos(this.stride)) * swing * 0.085;
     this.body.rotation.set(swing * speed * 0.016, 0, step * 0.06);
     this.head.rotation.set(-swing * 0.05, Math.sin(time * 0.7) * 0.12 * (1 - swing), Math.sin(time * 1.1) * 0.05);
+    const bob = Math.sin(this.stride * 2) * swing * speed * 0.055;
+    const wind = mode === 'drive' ? 0.3 + Math.sin(time * 13) * 0.07 : 0;
+    this.earLift.step(clamp(-climb * 0.16, -0.25, 1.5) + bob + wind, dt).limit(-0.35, 1.6);
+    this.earSwing.step(-speed * 0.05 - wind, dt);
+    this.tailLift.step(clamp(-climb * 0.12, -0.6, 0.9), dt);
     this.ears.forEach((ear, index) => {
-      const side = index ? 1 : -1;
-      const lift = mode === 'air' ? 1.1 : Math.abs(Math.sin(this.stride)) * swing * 0.45 + (mode === 'drive' ? 0.35 + Math.sin(time * 13) * 0.08 : 0);
-      ear.rotation.z = side * lift;
+      ear.rotation.z = (index ? 1 : -1) * this.earLift.value;
+      ear.rotation.x = -this.earSwing.value * 0.6;
     });
+    this.tail.rotation.x = -this.tailLift.value;
     this.tail.rotation.y = Math.sin(time * (mode === 'cheer' ? 19 : 8)) * (mode === 'cheer' ? 0.75 : 0.38);
     this.legs.forEach((leg, index) => {
       const side = index ? 1 : -1;
